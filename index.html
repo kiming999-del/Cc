@@ -1,0 +1,551 @@
+好的！以下是包含 200 張高品質隨機圖片、點擊頁面任何地方都能增加次數、以及全螢幕顯示迷因的完整代碼：
+
+```html
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>點擊模擬器 · 每10下全螢幕迷因</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: linear-gradient(145deg, #1a1e2b 0%, #2a2f3f 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      padding: 20px;
+    }
+
+    /* 點擊波紋效果 */
+    .ripple {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(255, 215, 0, 0.5);
+      transform: scale(0);
+      animation: rippleEffect 0.6s ease-out forwards;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    @keyframes rippleEffect {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 48px;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.2);
+      padding: 35px 25px 40px;
+      max-width: 600px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .counter-panel {
+      background: #0b0d14;
+      border-radius: 100px;
+      padding: 10px 30px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      box-shadow: inset 0 5px 8px rgba(0,0,0,0.7), 0 8px 18px rgba(0, 0, 0, 0.6);
+      border-bottom: 2px solid rgba(255, 200, 100, 0.5);
+    }
+
+    .click-count {
+      font-size: 4.2rem;
+      font-weight: 800;
+      color: #ffd966;
+      text-shadow: 0 0 12px #ffb347, 0 0 30px #ff8c00;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .label {
+      color: #b9c6da;
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-left: 4px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .progress-ring {
+      margin: 5px 0 20px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .next-meme-info {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 12px 24px;
+      color: #e0e7ff;
+      font-weight: 600;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      border: 1px solid rgba(255, 215, 150, 0.3);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #3a4055;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.6);
+      transition: all 0.2s ease;
+    }
+
+    .dot.filled {
+      background: #fbbf24;
+      box-shadow: 0 0 18px #f59e0b, 0 0 8px #fbbf24;
+      transform: scale(1.1);
+    }
+
+    .click-btn {
+      background: #fea82f;
+      border: none;
+      width: 160px;
+      height: 160px;
+      border-radius: 80px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #1e1e2a;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: radial-gradient(circle at 30% 25%, #ffcd82, #e07b1f);
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.6), 0 8px 0 #9b5916, 0 0 25px #ffaa33;
+      cursor: pointer;
+      transition: all 0.08s linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0 15px;
+      user-select: none;
+      border: 3px solid #ffe3a5;
+      text-shadow: 1px 2px 0 rgba(255,255,200,0.8);
+      position: relative;
+      z-index: 5;
+    }
+
+    .click-btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 12px 18px rgba(0,0,0,0.7), 0 4px 0 #7b4512, 0 0 30px #ff8c1a;
+    }
+
+    .click-hint {
+      color: #b9c6da;
+      font-size: 0.85rem;
+      opacity: 0.6;
+      margin-top: 5px;
+      text-align: center;
+    }
+
+    .reset-area { margin-top: 18px; display: flex; gap: 15px; align-items: center; }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ddd;
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: 0.25s;
+      background: rgba(20, 22, 35, 0.7);
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 200, 100, 0.2);
+      border-color: #fbbf24;
+      color: #fff;
+    }
+
+    /* 全螢幕迷因覆蓋層 */
+    .fullscreen-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s ease;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .fullscreen-overlay img {
+      max-width: 95vw;
+      max-height: 95vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 0 60px rgba(255, 180, 60, 0.5);
+      animation: zoomIn 0.3s ease;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .fullscreen-overlay .close-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.7);
+      font-size: 1.2rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    @media (max-width: 450px) {
+      .click-btn { width: 130px; height: 130px; font-size: 1.8rem; }
+      .click-count { font-size: 3.2rem; }
+      .container { padding: 25px 18px 30px; border-radius: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="mainContainer">
+    <div class="counter-panel">
+      <span class="click-count" id="clickDisplay">0</span>
+      <span class="label">點擊</span>
+    </div>
+
+    <div class="progress-ring">
+      <div class="next-meme-info">
+        <span>🔮 下一次迷因</span>
+        <span style="font-weight: 800; color: #fcd34d;" id="nextMemeHint">10</span>
+        <span>次後出現</span>
+      </div>
+      <div class="progress-dots" id="progressDotsContainer"></div>
+    </div>
+
+    <button class="click-btn" id="clickButton">👆 點我</button>
+    <div class="click-hint">💡 點擊畫面任何地方都可以！</div>
+
+    <div class="reset-area">
+      <button class="reset-btn" id="resetButton"><span>↺</span> 重設計數</button>
+    </div>
+  </div>
+
+  <!-- 全螢幕迷因覆蓋層（初始隱藏） -->
+  <div class="fullscreen-overlay" id="fullscreenOverlay" style="display: none;">
+    <img id="fullscreenImage" src="" alt="迷因圖片" />
+    <div class="close-hint">點擊任意處關閉</div>
+  </div>
+
+  <script>
+    (function() {
+      // ============ 生成 200 張圖片 ============
+      const MEME_IMAGES = [];
+      for (let i = 0; i < 200; i++) {
+        // 使用 Lorem Picsum 生成不同尺寸的隨機圖片
+        const width = Math.floor(Math.random() * 400 + 600);  // 600-1000
+        const height = Math.floor(Math.random() * 400 + 600); // 600-1000
+        MEME_IMAGES.push(`https://picsum.photos/${width}/${height}?random=${i}`);
+      }
+
+      // ============ DOM 元素 ============
+      const clickDisplay = document.getElementById('clickDisplay');
+      const nextMemeHint = document.getElementById('nextMemeHint');
+      const progressDotsContainer = document.getElementById('progressDotsContainer');
+      const clickButton = document.getElementById('clickButton');
+      const resetButton = document.getElementById('resetButton');
+      const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+      const fullscreenImage = document.getElementById('fullscreenImage');
+      const mainContainer = document.getElementById('mainContainer');
+
+      // ============ 狀態 ============
+      let clickCount = 0;
+      const THRESHOLD = 10;
+      let isFullscreenOpen = false;
+
+      // ============ 進度點 ============
+      function buildDots() {
+        progressDotsContainer.innerHTML = '';
+        for (let i = 0; i < THRESHOLD; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'dot';
+          dot.dataset.index = i;
+          progressDotsContainer.appendChild(dot);
+        }
+      }
+
+      function updateProgressDots() {
+        const remainder = clickCount % THRESHOLD;
+        const dots = document.querySelectorAll('.dot');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('filled', idx < remainder);
+        });
+      }
+
+      function updateNextMemeHint() {
+        const remainder = clickCount % THRESHOLD;
+        nextMemeHint.textContent = remainder === 0 ? THRESHOLD : THRESHOLD - remainder;
+      }
+
+      function updateClickDisplay() {
+        clickDisplay.textContent = clickCount;
+      }
+
+      function refreshUI() {
+        updateClickDisplay();
+        updateProgressDots();
+        updateNextMemeHint();
+      }
+
+      // ============ 全螢幕迷因 ============
+      function getRandomMemeUrl() {
+        return MEME_IMAGES[Math.floor(Math.random() * MEME_IMAGES.length)];
+      }
+
+      function showFullscreenMeme() {
+        if (isFullscreenOpen) return;
+        isFullscreenOpen = true;
+        
+        const url = getRandomMemeUrl();
+        fullscreenImage.src = url;
+        fullscreenOverlay.style.display = 'flex';
+        
+        // 防止背景滾動
+        document.body.style.overflow = 'hidden';
+        
+        // 載入失敗時自動重試
+        fullscreenImage.onerror = function() {
+          fullscreenImage.src = getRandomMemeUrl();
+        };
+      }
+
+      function hideFullscreenMeme() {
+        isFullscreenOpen = false;
+        fullscreenOverlay.style.display = 'none';
+        fullscreenImage.src = '';
+        document.body.style.overflow = '';
+      }
+
+      // ============ 點擊波紋效果 ============
+      function createRipple(event) {
+        const ripple = document.createElement('div');
+        ripple.className = 'ripple';
+        const size = Math.max(window.innerWidth, window.innerHeight) * 0.1;
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = event.clientX - size / 2 + 'px';
+        ripple.style.top = event.clientY - size / 2 + 'px';
+        document.body.appendChild(ripple);
+        
+        ripple.addEventListener('animationend', function() {
+          ripple.remove();
+        });
+      }
+
+      // ============ 核心點擊處理 ============
+      function handleClick(event) {
+        // 如果全螢幕打開中，不處理點擊計數
+        if (isFullscreenOpen) return;
+        
+        // 防止點擊重置按鈕時觸發計數
+        if (event.target === resetButton || resetButton.contains(event.target)) return;
+        
+        clickCount++;
+        refreshUI();
+        
+        // 產生波紋效果
+        createRipple(event);
+        
+        // 檢查是否觸發迷因
+        if (clickCount > 0 && clickCount % THRESHOLD === 0) {
+          // 短暫延遲讓波紋先出現
+          setTimeout(() => {
+            showFullscreenMeme();
+          }, 200);
+        }
+      }
+
+      function resetCounter(event) {
+        if (event) {
+          event.stopPropagation();
+          event.preventDefault();
+        }
+        clickCount = 0;
+        refreshUI();
+        if (isFullscreenOpen) {
+          hideFullscreenMeme();
+        }
+      }
+
+      // ============ 全螢幕點擊關閉 ============
+      fullscreenOverlay.addEventListener('click', function(event) {
+        // 防止關閉時的點擊觸發計數
+        event.stopPropagation();
+        hideFullscreenMeme();
+      });
+
+      // ============ 鍵盤支援 ============
+      function handleKeyPress(event) {
+        if (isFullscreenOpen) {
+          if (event.code === 'Escape' || event.code === 'Space' || event.key === ' ') {
+            event.preventDefault();
+            hideFullscreenMeme();
+          }
+          return;
+        }
+        
+        if (event.code === 'Space' || event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          clickCount++;
+          refreshUI();
+          if (clickCount > 0 && clickCount % THRESHOLD === 0) {
+            setTimeout(() => showFullscreenMeme(), 200);
+          }
+        }
+        
+        if (event.key === 'r' || event.key === 'R') {
+          if (document.activeElement === document.body || 
+              document.activeElement === clickButton || 
+              document.activeElement === resetButton) {
+            event.preventDefault();
+            resetCounter();
+          }
+        }
+      }
+
+      // ============ 事件綁定 ============
+      function bindEvents() {
+        // 點擊整個頁面任何地方
+        document.body.addEventListener('click', handleClick);
+        
+        // 點擊按鈕（已經被 body 捕獲，但保留以防萬一）
+        clickButton.addEventListener('click', function(event) {
+          event.stopPropagation();
+          handleClick(event);
+        });
+        
+        // 重置按鈕
+        resetButton.addEventListener('click', resetCounter);
+        
+        // 鍵盤
+        window.addEventListener('keydown', handleKeyPress);
+        
+        // 防止按鈕上的事件冒泡到 body 造成雙重計數
+        mainContainer.addEventListener('click', function(event) {
+          event.stopPropagation();
+        });
+        
+        // 但還是要處理點擊
+        mainContainer.addEventListener('click', function(event) {
+          if (event.target === resetButton || resetButton.contains(event.target)) {
+            resetCounter(event);
+            return;
+          }
+          handleClick(event);
+        });
+      }
+
+      // ============ 初始化 ============
+      function init() {
+        buildDots();
+        clickCount = 0;
+        refreshUI();
+        hideFullscreenMeme();
+        bindEvents();
+        clickButton.focus({ preventScroll: true });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
+```
+
+---
+
+更新內容總結
+
+功能 說明
+🖼️ 200 張圖片 使用 Lorem Picsum 生成 200 張不同隨機圖片
+👆 點擊任何地方 點擊頁面任意空白處都能增加次數
+📺 全螢幕顯示 每 10 下彈出全螢幕迷因，點擊畫面關閉
+💧 點擊波紋 點擊時會有金色波紋動畫
+⌨️ 鍵盤支援 空白鍵/Enter 點擊、R 重置、Esc 關閉全螢幕
+🔄 自動重試 圖片載入失敗自動換一張
+
+---
+
+更新方法
+
+1. 進入 GitHub 倉庫 → 點擊 index.html
+2. 點擊鉛筆圖示編輯
+3. 全部替換成上面新代碼
+4. Commit changes
+5. 等 30 秒重整網址即可
+
+現在在任何地方點一下就能玩了！🎉
